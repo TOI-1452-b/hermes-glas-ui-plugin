@@ -33,11 +33,15 @@ signals: amber marks what needs you, blue marks the machine, and everything else
 
 ## Backgrounds
 
-Next to plain **Mission Glass** with its graphite tubes, the plugin adds five statue backgrounds. Each one
-is its own theme, so you choose the picture in Hermes' theme list under **Settings → Appearance**
-("Mission Glass · Sage", "Mission Glass · Nocturne" and so on), or from ⌘K with "Use Mission Glass · Sage theme".
+Next to plain **Mission Glass** with its graphite tubes, the plugin adds five statue backgrounds. The easiest
+way to choose one is the gallery under **Settings → Plugins → Mission Glass**. It shows a preview of every
+background, and one click switches.
 
-![The five backgrounds: Sage, Nocturne, Ruin, Laurel and Ember](docs/screenshots/backgrounds.jpg)
+![The background gallery in Settings → Plugins → Mission Glass](docs/screenshots/gallery.jpg)
+
+Each background is also its own theme, so you can pick it in Hermes' theme list under **Settings → Appearance**
+("Mission Glass · Sage", "Mission Glass · Nocturne" and so on), or from ⌘K with "Use Mission Glass · Sage theme".
+Hermes' own "Make it beautiful" artwork row can't take plugin pictures, and it only works on the default Portal theme.
 
 Every picture is graded to sit behind glass:
 - almost greyscale, with a hint of its original colour,
