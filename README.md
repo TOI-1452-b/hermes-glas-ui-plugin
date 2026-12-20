@@ -31,6 +31,30 @@ signals: amber marks what needs you, blue marks the machine, and everything else
   - Scrolled content turns to haze under sticky bars, and the blur fades out at the bottom edge.
   - If the OS asks for reduced motion, the drift and all animation stop.
 
+## Backgrounds
+
+Next to plain **Mission Glass** with its graphite tubes, the plugin adds five statue backgrounds. Each one
+is its own theme, so you choose the picture in Hermes' theme list under **Settings → Appearance**
+("Mission Glass · Sage", "Mission Glass · Nocturne" and so on), or from ⌘K with "Use Mission Glass · Sage theme".
+
+![The five backgrounds: Sage, Nocturne, Ruin, Laurel and Ember](docs/screenshots/backgrounds.jpg)
+
+Every picture is graded to sit behind glass:
+- almost greyscale, with a hint of its original colour,
+- laid onto the near-black ground with highlights held back, so panels and text stay readable,
+- a soft vignette and a darker edge under the sidebar, so the picture melts into the ground,
+- a slight blur, so detail doesn't compete with the frosted panels.
+
+The picture drifts slowly like the tubes. In light mode it turns into a faint grey plaster print.
+
+**Add your own:**
+1. Put a `.webp` into `backgrounds/source/`.
+2. Add a line to `BACKGROUNDS` in `tools/build_backgrounds.py`.
+3. Run `python tools/build_backgrounds.py`, which needs Pillow and numpy.
+
+The script grades the picture, writes it to `backgrounds/` and embeds it in `desktop/plugin.js`. Hermes only
+copies `plugin.js`, so the pictures have to live inside it.
+
 ## Install
 
 ```bash
@@ -58,6 +82,8 @@ hermes plugins remove hermes-mission-glass
 | `plugin.yaml` | Manifest (`hermes-mission-glass`), with the description Hermes shows |
 | `__init__.py` | Agent half. It registers nothing, so your agents' tools and prompts are untouched |
 | `desktop/plugin.js` | Desktop half. It registers the theme in `THEMES_AREA` and adds a ⌘K action |
+| `backgrounds/` | Graded backgrounds, with the originals in `backgrounds/source/` |
+| `tools/build_backgrounds.py` | Grades the backgrounds and embeds them in `desktop/plugin.js` |
 | `docs/screenshots/` | The screenshots above |
 
 `desktop/plugin.js` registers one Hermes theme:
