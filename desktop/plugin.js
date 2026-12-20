@@ -382,6 +382,9 @@ ${R} body {
   touch-action: manipulation;
   --ui-success: var(--mg-ok);
 }
+/* The web build paints its outer layout wrapper with the page colour, which would
+   hide the ambient field; the desktop app does not. */
+${R} [data-slot=sidebar-wrapper] { background: transparent !important; }
 ${R} body::before,
 ${R} body::after {
   content: "";
