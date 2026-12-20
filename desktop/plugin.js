@@ -23,7 +23,9 @@
  * Plain ESM loaded uncompiled: only @hermes/plugin-sdk may be imported.
  */
 
-import { PALETTE_AREA, requestTheme, THEMES_AREA } from '@hermes/plugin-sdk'
+import { PALETTE_AREA, requestTheme, SETTINGS_PLUGINS_AREA, THEMES_AREA } from '@hermes/plugin-sdk'
+import { useEffect, useState } from 'react'
+import { jsx, jsxs } from 'react/jsx-runtime'
 
 const ID = 'hermes-mission-glass' // must match the installed folder name
 const THEME = 'mission-glass'
@@ -727,6 +729,108 @@ function useTheme(name) {
 const useMissionGlass = () => useTheme(THEME)
 
 // ---------------------------------------------------------------------------
+// Background gallery (Settings → Plugins → Mission Glass): preview every
+// background and switch with one click.
+// ---------------------------------------------------------------------------
+
+const HINTS = {
+  sage: 'Philosopher in fog',
+  nocturne: 'Profile under stars',
+  ruin: 'Weathered stone face',
+  laurel: 'Profile with a flower wreath',
+  ember: 'King with a sparkler'
+}
+
+const CHOICES = [
+  { name: THEME, label: 'Graphite', hint: 'Drifting graphite tubes', preview: `${TUBES_DARK} center / cover no-repeat, #040404` },
+  ...BACKGROUNDS.map(({ name, label, position, image }) => ({
+    name: `${THEME}-${name}`,
+    label,
+    hint: HINTS[name] ?? '',
+    preview: `url("${image}") ${position} / cover no-repeat, #040404`
+  }))
+]
+
+const activeTheme = () => document.documentElement.getAttribute('data-hermes-theme') ?? ''
+
+function useActiveTheme() {
+  const [name, setName] = useState(activeTheme)
+  useEffect(() => {
+    const observer = new MutationObserver(() => setName(activeTheme()))
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-hermes-theme'] })
+    return () => observer.disconnect()
+  }, [])
+  return name
+}
+
+const muted = { color: 'var(--mg-muted, var(--muted-foreground))', fontSize: 12, lineHeight: 1.4 }
+
+function BackgroundCard({ choice, active }) {
+  return jsxs('button', {
+    type: 'button',
+    'aria-pressed': active,
+    onClick: () => useTheme(choice.name),
+    style: {
+      display: 'flex', flexDirection: 'column', gap: 8, padding: 0, textAlign: 'left',
+      background: 'none', border: 0, cursor: 'pointer', color: 'inherit', font: 'inherit'
+    },
+    children: [
+      jsx('span', {
+        'aria-hidden': true,
+        style: {
+          display: 'block', width: '100%', aspectRatio: '16 / 10', borderRadius: 12,
+          background: choice.preview,
+          boxShadow: active
+            ? '0 0 0 2px var(--mg-accent, #f7b83d)'
+            : 'inset 0 0 0 1px var(--mg-border, rgb(255 255 255 / .1))',
+          transition: 'box-shadow .15s ease'
+        }
+      }),
+      jsxs('span', {
+        style: { display: 'flex', flexDirection: 'column', gap: 2, paddingInline: 2 },
+        children: [
+          jsxs('span', {
+            style: { display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, fontWeight: 500 },
+            children: [
+              choice.label,
+              active && jsx('span', { style: { color: 'var(--mg-accent-text, #fac463)', fontWeight: 500 }, children: 'Active' })
+            ]
+          }),
+          jsx('span', { style: muted, children: choice.hint })
+        ]
+      })
+    ]
+  })
+}
+
+function BackgroundGallery() {
+  const active = useActiveTheme()
+  return jsxs('div', {
+    style: { display: 'flex', flexDirection: 'column', gap: 16 },
+    children: [
+      jsxs('div', {
+        style: { display: 'flex', flexDirection: 'column', gap: 4 },
+        children: [
+          jsx('span', { style: { fontSize: 14, fontWeight: 500 }, children: 'Background' }),
+          jsx('span', {
+            style: muted,
+            children: 'The picture behind the glass. Each one is also a theme in Settings → Appearance.'
+          })
+        ]
+      }),
+      jsx('div', {
+        role: 'group',
+        'aria-label': 'Mission Glass background',
+        style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16 },
+        children: CHOICES.map(choice =>
+          jsx(BackgroundCard, { choice, active: active === choice.name }, choice.name)
+        )
+      })
+    ]
+  })
+}
+
+// ---------------------------------------------------------------------------
 // Registration
 // ---------------------------------------------------------------------------
 
@@ -740,6 +844,15 @@ export default {
       id: 'use',
       area: PALETTE_AREA,
       data: { label: 'Use Mission Glass theme', run: useMissionGlass }
+    })
+
+    ctx.register({
+      id: 'settings',
+      area: SETTINGS_PLUGINS_AREA,
+      title: 'Mission Glass',
+      order: 0,
+      data: {},
+      render: () => jsx(BackgroundGallery, {})
     })
 
     // One theme per background picture, listed beside Mission Glass in Settings → Appearance.
