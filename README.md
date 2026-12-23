@@ -31,6 +31,18 @@ signals: amber marks what needs you, blue marks the machine, and everything else
   - Scrolled content turns to haze under sticky bars, and the blur fades out at the bottom edge.
   - If the OS asks for reduced motion, the drift and all animation stop.
 
+## On phones and tablets
+
+The theme follows Hermes' own breakpoints, so it also fits the web build on a phone (`hermes webapp`).
+
+![Mission Glass on a phone: a chat, the chat list sheet, the Nocturne background and the background gallery](docs/screenshots/mobile.jpg)
+
+- **Side sheets are near-solid glass**, so the chat list, menus and right sidebar stay readable over the page.
+- **Panels and dialogs run edge to edge** below 640px, with no frame or rounded corners.
+- **The background fits the screen.** The tubes have their own portrait drawing, and a lighter frost with a
+  deeper tint keeps the statues recognisable behind text.
+- **The background holds still on touch devices**, which saves battery and keeps scrolling smooth.
+
 ## Backgrounds
 
 Next to plain **Mission Glass** with its graphite tubes, the plugin adds five statue backgrounds. The easiest

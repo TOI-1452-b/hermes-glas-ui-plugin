@@ -109,7 +109,16 @@ const TUBE_PATHS = [
   'M 220 -160 V 20 A 150 150 0 0 0 370 170 H 760 A 150 150 0 0 1 910 320 V 380'
 ]
 
-function tubesSvg({ shadow, shadowOpacity, lo, mid, hi }) {
+/** The same tubes for a phone held upright: an 800 x 1600 field, so they bend inside the
+ *  screen instead of being cropped to one oversized corner. */
+const TUBE_PATHS_PORTRAIT = [
+  'M -160 330 H 250 A 150 150 0 0 1 400 480 V 820 A 150 150 0 0 0 550 970 H 960',
+  'M 620 -160 V 240 A 150 150 0 0 0 770 390 H 960',
+  'M -160 1240 H 90 A 150 150 0 0 1 240 1390 V 1760',
+  'M 960 1290 H 710 A 150 150 0 0 0 560 1440 V 1760'
+]
+
+function tubesSvg({ paths = TUBE_PATHS, size = '1600 1000', shadow, shadowOpacity, lo, mid, hi }) {
   const tube = d =>
     [
       `<path d="${d}" stroke="${shadow}" stroke-opacity="${shadowOpacity}" stroke-width="118" filter="url(#s)" transform="translate(0 26)"/>`,
@@ -121,14 +130,14 @@ function tubesSvg({ shadow, shadowOpacity, lo, mid, hi }) {
       `<path d="${d}" stroke="${hi}" stroke-width="3" stroke-opacity=".55" filter="url(#h)"/>`
     ].join('')
   return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + '" preserveAspectRatio="xMidYMid slice">',
     '<defs>',
     '<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>',
     '<filter id="b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>',
     '<filter id="h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>',
     '</defs>',
     '<g fill="none" stroke-linecap="butt" stroke-linejoin="round">',
-    TUBE_PATHS.map(tube).join(''),
+    paths.map(tube).join(''),
     '</g></svg>'
   ].join('')
 }
@@ -142,8 +151,13 @@ const GRAIN_SVG = [
 
 const svgUrl = svg => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 
-const TUBES_DARK = svgUrl(tubesSvg({ shadow: '#000', shadowOpacity: 0.9, lo: '#1f1f20', mid: '#5d5d5d', hi: '#d7d7d7' }))
-const TUBES_LIGHT = svgUrl(tubesSvg({ shadow: '#5a6068', shadowOpacity: 0.12, lo: '#d6d6d6', mid: '#f5f5f5', hi: '#ffffff' }))
+const PORTRAIT = { paths: TUBE_PATHS_PORTRAIT, size: '800 1600' }
+const GRAPHITE = { shadow: '#000', shadowOpacity: 0.9, lo: '#1f1f20', mid: '#5d5d5d', hi: '#d7d7d7' }
+const SILVER = { shadow: '#5a6068', shadowOpacity: 0.12, lo: '#d6d6d6', mid: '#f5f5f5', hi: '#ffffff' }
+const TUBES_DARK = svgUrl(tubesSvg(GRAPHITE))
+const TUBES_LIGHT = svgUrl(tubesSvg(SILVER))
+const TUBES_DARK_PORTRAIT = svgUrl(tubesSvg({ ...GRAPHITE, ...PORTRAIT }))
+const TUBES_LIGHT_PORTRAIT = svgUrl(tubesSvg({ ...SILVER, ...PORTRAIT }))
 const GRAIN = svgUrl(GRAIN_SVG)
 
 // ---------------------------------------------------------------------------
@@ -171,6 +185,8 @@ ${R} {
   --mg-glint: rgb(255 255 255 / .09);
   --mg-scrim: rgb(0 0 0 / .55);
   --mg-overlay: #0f0f10;
+  --mg-sheet: rgb(15 15 16 / .88);
+  --mg-pane-compact: rgb(18 19 20 / .76);
   --mg-sidebar: rgb(4 4 4 / .55);
   --mg-text: #f2f2f2;
   --mg-text-soft: #d1d1d1;
@@ -213,6 +229,8 @@ ${R}:not(.dark) {
   --mg-glint: rgb(255 255 255 / .90);
   --mg-scrim: rgb(18 22 27 / .25);
   --mg-overlay: #fafafa;
+  --mg-sheet: rgb(250 250 250 / .88);
+  --mg-pane-compact: rgb(255 255 255 / .62);
   --mg-sidebar: rgb(234 235 236 / .5);
   --mg-text: #12161b;
   --mg-text-soft: #31363c;
@@ -624,6 +642,76 @@ ${R} ::-webkit-scrollbar-thumb {
 }
 ${R} ::-webkit-scrollbar-corner { background: transparent; }
 
+/* ---- Phones and tablets ----
+   Hermes' breakpoints (its breakpoints.ts): compact below 640px, medium below 1024px. */
+
+/* Side sheets (chat list, right sidebar, page menus, and the rail that joins them on a phone)
+   slide over the page. The theme clears their usual background tokens for the ambient field, so
+   they get their own near-solid glass here; what is inside adds no second tint or blur. */
+${R} [data-narrow-overlay] {
+  background: var(--mg-sheet) !important;
+  -webkit-backdrop-filter: var(--mg-blur);
+  backdrop-filter: var(--mg-blur);
+}
+${R} [data-narrow-overlay] :is(.portal-sidebar, [data-tree-group]) {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+${R} [data-slot=sheet-content] { background-color: var(--mg-overlay) !important; }
+@media (max-width: 1023.98px) {
+  ${R} [data-page-surface] :is(.page-sidebar-panel, [data-tour=overlay-nav]) {
+    background: var(--mg-sheet) !important;
+    -webkit-backdrop-filter: var(--mg-blur);
+    backdrop-filter: var(--mg-blur);
+  }
+}
+@media (max-width: 639.98px) {
+  ${R}[data-portal-sheet] [data-slot=global-nav] {
+    background: var(--mg-sheet) !important;
+    -webkit-backdrop-filter: var(--mg-blur);
+    backdrop-filter: var(--mg-blur);
+  }
+  /* Panels run edge to edge: no frame, corners or shadow to spend a phone's width on. */
+  ${T}, ${T}:not(.dark) { --portal-workspace-inset-top: 0px; }
+  ${R} [data-overlay-surface][data-page-surface] [data-glass-raised] {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  /* The panel covers the whole screen, so no background is left uncovered beside it. A light
+     frost keeps the picture recognisable, and a deeper tint keeps text readable over it. */
+  ${R} [data-overlay-surface][data-page-surface] [data-glass-raised],
+  ${R} [data-tree-group]:not([data-pane-host], [data-composer-owner], [data-zone-pane=sessions]) {
+    background: var(--mg-pane-compact) !important;
+    -webkit-backdrop-filter: blur(3px) saturate(120%);
+    backdrop-filter: blur(3px) saturate(120%);
+  }
+  /* A dialog is the whole screen here. */
+  ${R} [data-slot=dialog-content]:not([data-variant=media-lightbox]) {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
+@media (max-width: 639.98px) and (orientation: portrait) {
+  ${R} { --mg-tubes: ${TUBES_DARK_PORTRAIT}; }
+  ${R}:not(.dark) { --mg-tubes: ${TUBES_LIGHT_PORTRAIT}; }
+}
+/* Touch devices hold the background still: moving it makes every blur above it repaint each
+   frame, which costs battery and smooth scrolling. The large viewport height keeps it from
+   jumping when the browser's address bar slides away. */
+@media (pointer: coarse) {
+  /* Hermes makes segments finger-sized but not always their track. */
+  ${R} [data-slot=segmented-control] { height: auto !important; }
+  ${R} body::before {
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100lvh;
+    animation: none;
+    will-change: auto;
+  }
+}
+
 /* ---- Motion: the drift and every animation stop under reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
   ${R} body::before { animation: none; }
@@ -821,7 +909,7 @@ function BackgroundGallery() {
       jsx('div', {
         role: 'group',
         'aria-label': 'Mission Glass background',
-        style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16 },
+        style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(180px, calc(50% - 8px)), 1fr))', gap: 16 },
         children: CHOICES.map(choice =>
           jsx(BackgroundCard, { choice, active: active === choice.name }, choice.name)
         )
