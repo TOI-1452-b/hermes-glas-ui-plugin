@@ -132,3 +132,7 @@ To try a change locally:
 3. Run **Reload desktop plugins** from ⌘K, or use **View → Reload**.
 
 Hermes keeps its copy of the desktop half until the version changes.
+
+## License
+
+[MIT](LICENSE)

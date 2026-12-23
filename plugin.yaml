@@ -3,6 +3,7 @@ label: Mission Glass
 version: "0.4.0"
 description: "A calm mission-control look for Hermes. Frosted smoked-glass panels float over slowly drifting graphite tubes under a fine film grain. Amber marks what needs you, blue marks the machine, and everything else stays greyscale. Comes with five statue backgrounds, each one its own theme. Dark and light mode."
 author: "TOI-1452-b"
+license: MIT
 homepage: "https://github.com/TOI-1452-b/hermes-glas-ui-plugin"
 tags:
   - theme
